@@ -103,8 +103,29 @@
   </section>
 
   <!-- 2 -->
+  <section class="slide" data-title="Зачем локальные LLM в конце 2026?" data-note="Прежде чем нырять в 288 ГБ/с и KV-кэш — честная рамка. Локальный ИИ — не замена 2.8T моделям вроде Kimi-K3 (80x RTX 5090 и 60 кВт), а контроль, приватность (кейс xAI/Grok: >370K чатов в Google), отсутствие дневных лимитов и закрытие ~80% повседневных IT-задач.">
+    <div class="shdr"><div><div class="stitle">Зачем вообще локальные LLM в конце 2026?</div><div class="ssub">Честная рамка: контроль, приватность и ~80% повседневных IT-задач</div></div><div class="tag">02 / 19 · Введение</div></div>
+    <div class="body">
+      <div class="grid3">
+        <div class="card">
+          <h3 style="color:var(--cyan)">Лимиты и предсказуемость</h3>
+          <p>Без дневных квот подписок («вайб-кодеры в 12:30 без лимита»), без ограничений по гео и без сюрпризов по цене в агентских циклах (<code>opencode</code>, <code>omp.sh</code>, <code>orca ide</code>).</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--rose)">Приватность и контроль</h3>
+          <p>Кейс утечки xAI/Grok (&gt;370K диалогов в индексе Google). Локальные <code>Abliterated</code> LLM для аудита кода и уязвимостей без ложных отказов + <code>Qwen3Guard</code> локально.</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--green)">Трезвая рамка (80% задач)</h3>
+          <p>Дома не нужен кластер под <code>Kimi-K3 2.8T</code> (80× RTX 5090 / 60 кВт). Открытые 8B–125B модели закрывают <b>~80% повседневных IT-задач</b> — если уметь их ускорять.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
   <section class="slide" data-title="Физика железа за 2 минуты" data-note="Главная формула: Объём × Пропускная способность × Стек. На 4060 Ti у нас 288 ГБ/с в VRAM, ~90 ГБ/с в DDR5 и всего 12.8 ГБ/с по PCIe. Prefill упирается в вычисления, Decode — в шину памяти.">
-    <div class="shdr"><div><div class="stitle">Физика железа за 2 минуты</div><div class="ssub">Почему 288 ГБ/с VRAM и 12.8 ГБ/с PCIe диктуют всё</div></div><div class="tag">01 / Блок 1</div></div>
+    <div class="shdr"><div><div class="stitle">Физика железа за 2 минуты</div><div class="ssub">Почему 288 ГБ/с VRAM и 12.8 ГБ/с PCIe диктуют всё</div></div><div class="tag">03 / 19 · Блок 1</div></div>
     <div class="body"><div class="chart-wrap"><img src="../charts/01_memory_hierarchy.png" alt="Memory Hierarchy"></div></div>
   </section>
 
@@ -191,8 +212,8 @@
           <p><code>-ngl 99</code> на MoE уводит все эксперты в RAM (12.8 tok/s). Правильно: <code>--fit on</code> и <code>fit-ctx = -c</code> → <b>54.9 tok/s (4×)</b>.</p>
         </div>
         <div class="card" style="border-color:var(--green)">
-          <h3 style="color:var(--green)">Лайфхак: CPU Vision</h3>
-          <p>Выгрузка <code>mmproj</code> на CPU (<code>--no-mmproj-offload</code>) освобождает <b>1–1.3 ГБ VRAM</b>. На <code>srv-test</code>: <b>57.0 tok/s @250K</b> с картинками!</p>
+          <h3 style="color:var(--green)">Лайфхак: выносим лишнее на CPU</h3>
+          <p>Выгрузка <code>mmproj</code> на CPU (<code>--no-mmproj-offload</code>) освобождает <b>1–1.3 ГБ VRAM</b> (<b>57.0 tok/s @250K</b>). Туда же OCR (<code>Docling</code>, <code>PP-OCRv6 Cyrillic</code>) и TTS (<code>Kokoro-82M</code>) — не тратьте 16 ГБ VRAM на то, что летит на CPU.</p>
         </div>
       </div>
     </div>
@@ -339,7 +360,7 @@
         </div>
         <div class="card">
           <h3 style="color:var(--green)">Новые движки и модели под 16 ГБ Ada (sm_89)</h3>
-          <p><b>Basalt-Ada v0.7.3-ada.2</b> + <code>Qwen4-35B-A3B STQ 2.75–3.0 bpw</code> (98–100% экспертов в 16 ГБ + <code>--kv k8v4</code>), <b>Edge0-120B/145B</b> (Latent MoE, 37–73 tok/s), <b>Swift-Qwen4</b> (−54% <code>&lt;think&gt;</code>), <b>Gyro-S v3 TQ1_0</b>, <b>TurboPrefill</b> для <code>llama.cpp</code>.</p>
+          <p><b>Basalt-Ada v0.7.3-ada.2</b> + <code>Qwen4-35B-A3B STQ 2.75–3.0 bpw</code> (98–100% экспертов в 16 ГБ + <code>--kv k8v4</code>), <b>Edge0-120B/145B</b> (Latent MoE, 37–73 tok/s), <b>Swift-Qwen4</b> (−54% <code>&lt;think&gt;</code>), <b>Gyro-S v3 TQ1_0</b>, <b>TurboPrefill</b> для <code>llama.cpp</code>, <b>Ternary-Bonsai-2.5-27B</b> (~5.9 ГБ весов vs 15.6 ГБ у <code>Qwen3.8-27B</code> — ~10 ГБ свободно под KV) и <b>DeepInfer</b> (<code>deepseek-ai/DeepInfer</code>).</p>
         </div>
         <div class="card">
           <h3 style="color:var(--amber)">Ускорение агентов и новые драфтеры</h3>
@@ -369,7 +390,7 @@
 <div class="progress" id="progress"></div>
 <div class="hud">
   <div>
-    <span id="counter">01 / 17</span> · <span id="stitle-hud">Титул и завязка</span>
+    <span id="counter">01 / 19</span> · <span id="stitle-hud">Титул и завязка</span>
   </div>
   <div class="hud-btns">
     <span class="timer" id="timer">30:00</span>
