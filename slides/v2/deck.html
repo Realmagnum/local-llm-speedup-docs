@@ -110,20 +110,20 @@
 <div class="deck" id="deck">
 
   <!-- 1 -->
-  <section class="slide hero active" data-title="Локальные LLM на практике" data-note="Привет! Сегодня поделюсь практическим опытом запуска локальных моделей на обычном домашнем ПК (RTX 4060 Ti 16 ГБ + 64 ГБ DDR5) через единый шлюз llama-swap. Начал я в мае 2026 года. Сегодня покажу, как менялись мои настройки до декабря.">
+  <section class="slide hero active" data-title="Локальные LLM на практике" data-note="Привет! Сегодня поделюсь практическим опытом запуска локальных моделей на обычном домашнем ПК (RTX 4060 Ti 16 ГБ + 64 ГБ DDR5) через единый шлюз llama-swap. Начал я в мае 2026 года. Сегодня покажу, как менялись мои настройки до декабря — вплоть до 1M контекста и 300+ tok/s на коде.">
     <div class="tag">Практический опыт · Май – декабрь 2026</div>
     <h1>Локальные LLM на практике:<br><span style="color:var(--cyan)">как я ускорял ответы моделей</span></h1>
     <p class="lead">Реальный опыт на домашнем ПК (RTX 4060 Ti 16 ГБ + 64 ГБ DDR5) и профилях <code>llama-swap</code>: как менялись модели, кванты, кэш и скорость.</p>
     <div class="pills">
       <span class="pill">Realmagnum/benchmark-models</span>
       <span class="pill">Realmagnum/local-llm-speedup-docs</span>
-      <span class="pill">~43 профиля в llama-swap</span>
+      <span class="pill">~48 профилей в llama-swap</span>
     </div>
   </section>
 
   <!-- 2 -->
   <section class="slide" data-title="Зачем локальные LLM и как устроен стенд" data-note="Коротко о мотивации: нет дневных лимитов подписок, данные не утекают (кейс xAI/Grok), локальные Abliterated-модели для аудита кода. И всё это без кластера: на одном шлюзе llama-swap живут 40+ профилей.">
-    <div class="shdr"><div><div class="stitle">Зачем локальные LLM и как устроен стенд</div><div class="ssub">Контроль, приватность и единый шлюз <code>llama-swap</code> вместо зоопарка скриптов</div></div><div class="tag">02 / 17</div></div>
+    <div class="shdr"><div><div class="stitle">Зачем локальные LLM и как устроен стенд</div><div class="ssub">Контроль, приватность и единый шлюз <code>llama-swap</code> вместо зоопарка скриптов</div></div><div class="tag">02 / 18</div></div>
     <div class="body">
       <div class="grid3">
         <div class="card">
@@ -136,7 +136,7 @@
         </div>
         <div class="card">
           <h3 style="color:var(--amber)">Как устроено (<code>llama-swap</code>)</h3>
-          <p>Один локальный шлюз с <b>~43 профилями</b>: нужная модель сама поднимается по запросу чата или агента (<code>opencode</code>, <code>omp.sh</code>, <code>orca ide</code>) и выгружается после простоя.</p>
+          <p>Один локальный шлюз с <b>~48 профилями</b>: нужная модель сама поднимается по запросу чата или агента (<code>opencode</code>, <code>omp.sh</code>, <code>orca ide</code>) и выгружается после простоя.</p>
         </div>
       </div>
     </div>
@@ -144,7 +144,7 @@
 
   <!-- 3 -->
   <section class="slide" data-title="Как работает генерация и во что упирается" data-note="Объясняем на пальцах: чтение промпта (Prefill) упирается в вычисления GPU, а печать ответа по одному токену (Decode) — в чтение весов из памяти. Поэтому важна шина памяти (288 ГБ/с у 4060 Ti vs ~90 в DDR5 vs 12.8 по PCIe). Замеры честные: фиксируем частоту GPU и проверяем длинный контекст и качество.">
-    <div class="shdr"><div><div class="stitle">Как работает генерация и во что всё упирается</div><div class="ssub">Чтение промпта (вычисления) vs печать ответа (пропускная способность памяти)</div></div><div class="tag">03 / 17</div></div>
+    <div class="shdr"><div><div class="stitle">Как работает генерация и во что всё упирается</div><div class="ssub">Чтение промпта (вычисления) vs печать ответа (пропускная способность памяти)</div></div><div class="tag">03 / 18</div></div>
     <div class="body">
       <div class="grid2">
         <div class="card">
@@ -162,7 +162,7 @@
 
   <!-- 4 -->
   <section class="slide" data-title="Математика на салфетке: KV-кэш и скорость" data-note="Две простые формулы, чтобы каждый мог прикинуть потолок на своём железе: сколько весит KV-кэш (растёт линейно с контекстом и кратно числу проходов T у Looped) и почему плотная 27B модель на 4060 Ti даёт ~19 tok/s (288/15), а MoE ~96 tok/s (288/3).">
-    <div class="shdr"><div><div class="stitle">Математика на салфетке: KV-кэш и потолок скорости</div><div class="ssub">Как прикинуть объём памяти и реальные <code>tok/s</code> ещё до скачивания модели</div></div><div class="tag">04 / 17</div></div>
+    <div class="shdr"><div><div class="stitle">Математика на салфетке: KV-кэш и потолок скорости</div><div class="ssub">Как прикинуть объём памяти и реальные <code>tok/s</code> ещё до скачивания модели</div></div><div class="tag">04 / 18</div></div>
     <div class="body">
       <div class="grid2">
         <div class="card">
@@ -189,7 +189,7 @@
 
   <!-- 5 -->
   <section class="slide" data-title="В чём суть квантования: линейное vs неравномерное" data-note="Для новичков: исходные веса — 16-битные числа, квантование округляет их до 2-4 бит. Линейное режет все веса одинаковыми ступеньками и ломает агентов. Неравномерное ставит шаги гуще в центре распределения и бережёт критичные слои (внимание, роутер, GDN, MTP) в 4-8 битах.">
-    <div class="shdr"><div><div class="stitle">В чём суть квантования: линейное vs неравномерное</div><div class="ssub">Почему 14 ГБ неравномерного кванта бывают умнее 23 ГБ обычного <code>Q4</code></div></div><div class="tag">05 / 17</div></div>
+    <div class="shdr"><div><div class="stitle">В чём суть квантования: линейное vs неравномерное</div><div class="ssub">Почему 14 ГБ неравномерного кванта бывают умнее 23 ГБ обычного <code>Q4</code></div></div><div class="tag">05 / 18</div></div>
     <div class="body">
       <div class="grid2">
         <div class="card" style="border-color:var(--rose)">
@@ -214,7 +214,7 @@
 
   <!-- 6 -->
   <section class="slide" data-title="Этап 1 (июль – сентябрь): сравнение моделей и настроек" data-note="Разбор летних моделей с конкретными параметрами: почему Qwen3.8-27B упёрлась в 18 tok/s, почему LFM2.5 дала 174 tok/s, как треллис-KV tq3_0 обрушил Qwen3.6 до 10.4 tok/s и как обычный q4_0 KV + MTP3 в mainline дали 115 -> 74 tok/s.">
-    <div class="shdr"><div><div class="stitle">Этап 1 (июль – сентябрь): сравнение моделей и настроек</div><div class="ssub">От плотных 18 tok/s к первому прорыву на 115 tok/s и 256K контекста</div></div><div class="tag">06 / 17</div></div>
+    <div class="shdr"><div><div class="stitle">Этап 1 (июль – сентябрь): сравнение моделей и настроек</div><div class="ssub">От плотных 18 tok/s к первому прорыву на 115 tok/s и 256K контекста</div></div><div class="tag">06 / 18</div></div>
     <div class="body">
       <div class="card">
         <table class="tbl-sm">
@@ -235,7 +235,7 @@
 
   <!-- 7 -->
   <section class="slide" data-title="Контекст и KV-кэш: 128K → 256K → 512K" data-note="На 4K->28K KV выходит из 32 МБ L2-кэша в DRAM. Обычный q4_0 KV на MoE обогнал q8_0 в 2.5-8x на 100K-250K, а на плотной 27B может тормозить на 37%. Плюс Prefix Caching (LCP) режет TTFT до ~0.1 с.">
-    <div class="shdr"><div><div class="stitle">Контекст и KV-кэш: уроки пробивания 128K → 512K</div><div class="ssub">Почему тип квантизации KV-кэша решает всё на длинном контексте</div></div><div class="tag">07 / 17</div></div>
+    <div class="shdr"><div><div class="stitle">Контекст и KV-кэш: уроки пробивания 128K → 512K</div><div class="ssub">Почему тип квантизации KV-кэша решает всё на длинном контексте</div></div><div class="tag">07 / 18</div></div>
     <div class="body">
       <div class="strip">
         <b>Главные уроки:</b> на <code>4K→28K</code> KV выходит из L2-кэша; на MoE обычный <code>q4_0</code> KV обогнал <code>q8_0</code> в <b>2.5–8×</b> на 100–250K (и прошёл book-тест), а на плотной 27B может резать скорость на <b>−37%</b>. <b>Prefix Caching</b> (кэш общего начала промпта) даёт <b>99.9% hit (~0.1 с)</b>, но живёт отдельно в каждом слоте.
@@ -246,7 +246,7 @@
 
   <!-- 8 -->
   <section class="slide" data-title="Частичный оффлоад → fit on → вынос на CPU" data-note="В августе мы крутили ручной частичный оффлоад: количество оставленных в GPU экспертов оказалось супер-чувствительным параметром (острый пик на 16 слоях = 59-62 tok/s). Позже появился fit on и убрал ручную подгонку (главное — не задавать запас контекста больше рабочего). И вынос Vision/OCR/TTS на CPU.">
-    <div class="shdr"><div><div class="stitle">Частичный оффлоад экспертов → <code>fit on</code> → вынос на CPU</div><div class="ssub">Как мы ушли от ручного подбора слоёв к автоматической раскладке в 16 ГБ</div></div><div class="tag">08 / 17</div></div>
+    <div class="shdr"><div><div class="stitle">Частичный оффлоад экспертов → <code>fit on</code> → вынос на CPU</div><div class="ssub">Как мы ушли от ручного подбора слоёв к автоматической раскладке в 16 ГБ</div></div><div class="tag">08 / 18</div></div>
     <div class="body">
       <div class="grid3">
         <div class="card">
@@ -267,7 +267,7 @@
 
   <!-- 9 -->
   <section class="slide" data-title="Этап 2 (октябрь – ноябрь): профили llama-swap на 250K" data-note="Рабочие профили осени 2026: Mirai S 27B (2 слота на 262K с tiered KV), Sage APEX (20.8ч стабильности на 256K), и прорыв Strata на 125B MoE Flash-Next (QNS S-small 51.8-56.1 tok/s и UD-IQ3_XXS + DFlash2 57.0 tok/s на 250K).">
-    <div class="shdr"><div><div class="stitle">Этап 2 (октябрь – ноябрь): рабочие профили <code>llama-swap</code> на 250K</div><div class="ssub">Крупные MoE в связке 16 ГБ VRAM + 64 ГБ DDR5 начинают стабильно работать на 250K</div></div><div class="tag">09 / 17</div></div>
+    <div class="shdr"><div><div class="stitle">Этап 2 (октябрь – ноябрь): рабочие профили <code>llama-swap</code> на 250K</div><div class="ssub">Крупные MoE в связке 16 ГБ VRAM + 64 ГБ DDR5 начинают стабильно работать на 250K</div></div><div class="tag">09 / 18</div></div>
     <div class="body">
       <div class="card">
         <table class="tbl-sm">
@@ -285,7 +285,7 @@
 
   <!-- 10 -->
   <section class="slide" data-title="Как формируются N-gram / Engram таблицы" data-note="Объясняем просто: при обучении частые пары/тройки токенов (факты, названия, шаблоны кода) привязываются через хеш к большой таблице (20-64B). При генерации не нужны матричные умножения — движок за O(1) достаёт строку из таблицы в DDR5 с потерей скорости < 3%.">
-    <div class="shdr"><div><div class="stitle">Как формируются N-gram / Engram таблицы и почему они работают</div><div class="ssub">Вынос «памяти фактов» из дорогой видеопамяти в обычную оперативку DDR5</div></div><div class="tag">10 / 17</div></div>
+    <div class="shdr"><div><div class="stitle">Как формируются N-gram / Engram таблицы и почему они работают</div><div class="ssub">Вынос «памяти фактов» из дорогой видеопамяти в обычную оперативку DDR5</div></div><div class="tag">10 / 18</div></div>
     <div class="body">
       <div class="grid2">
         <div class="card">
@@ -310,7 +310,7 @@
 
   <!-- 11 -->
   <section class="slide" data-title="Looped-трансформеры: плюсы и цена в VRAM" data-note="Плюсы Looped: повторный прогон слоёв даёт качество (+8-18 п.п. в коде) и режет лишний think на 34-49%. Главный минус: каждый проход хранит свой KV-кэш, поэтому максимальный контекст на 16 ГБ резко падает (OrbitLM 27-44K, Looped-Qwen3.8-FN падает с 41.3 на 64K до 7.1 на 128K+).">
-    <div class="shdr"><div><div class="stitle">Зацикленные трансформеры (Looped): плюсы и цена в VRAM</div><div class="ssub">Больше качества без роста веса модели — но кратный рост KV-кэша сжимает контекст</div></div><div class="tag">11 / 17</div></div>
+    <div class="shdr"><div><div class="stitle">Зацикленные трансформеры (Looped): плюсы и цена в VRAM</div><div class="ssub">Больше качества без роста веса модели — но кратный рост KV-кэша сжимает контекст</div></div><div class="tag">11 / 18</div></div>
     <div class="body">
       <div class="strip" style="display:flex; gap:20px; justify-content:space-between;">
         <div><b style="color:var(--green)">Плюс:</b> повторный прогон средних слоёв <code>T=2..4</code> раза даёт +8–18 п.п. в коде и режет <code>&lt;think&gt;</code> на 34–49%.</div>
@@ -322,7 +322,7 @@
 
   <!-- 12 -->
   <section class="slide" data-title="Спекулятивное декодирование простыми словами" data-note="Простыми словами о каждом методе спекуляции: N-gram/Suffix (из текста), Native MTP (встроенные головы), EAGLE-3 (читает скрытые состояния), DFlash2/DSpine (параллельный блок), DSpark + динамическая выгрузка в RAM в maya-ik2 (116.9 tok/s и рост контекста до 225K).">
-    <div class="shdr"><div><div class="stitle">Спекулятивное декодирование: простыми словами о методах</div><div class="ssub">Пока GPU ждёт веса, угадываем 3–7 токенов вперёд и проверяем за один проход</div></div><div class="tag">12 / 17</div></div>
+    <div class="shdr"><div><div class="stitle">Спекулятивное декодирование: простыми словами о методах</div><div class="ssub">Пока GPU ждёт веса, угадываем 3–7 токенов вперёд и проверяем за один проход</div></div><div class="tag">12 / 18</div></div>
     <div class="body">
       <div class="grid2">
         <div class="card">
@@ -332,6 +332,7 @@
             <li><b>Native MTP:</b> встроенные головы самой модели (как в <code>Qwen4</code>), предсказывающие 2–4 токена сразу.</li>
             <li><b>EAGLE-3:</b> лёгкая внешняя голова поверх скрытых состояний большой модели (~2–3×).</li>
             <li><b>DFlash2 / DSpine:</b> параллельно выдают целый блок токенов; <code>DSpine</code> стабильнее на 100K+.</li>
+            <li><b>Shadow JSON/diff драфтер:</b> предсказывает структуру JSON, diff и кода на лету поверх <code>DFlash2</code> (+58% на JSON, до <b>301.7 tok/s</b> на правках кода).</li>
           </ul>
         </div>
         <div class="card">
@@ -347,17 +348,17 @@
   </section>
 
   <!-- 13 -->
-  <section class="slide" data-title="Этап 3 (декабрь 2026): раунд Qwen4-35B-A3B / Swift-Qwen4" data-note="Свежий декабрьский раунд (14-15 дек 2026): совокупность методик (неравномерный квант GSQ-RCO/UD-IQ4_XS + PLE в RAM + INT8 KV + кэш экспертов Strata + обновлённый MTP / DFlash2 + дообучение Swift-Qwen4) дала 98-119 tok/s на 188K-247K.">
-    <div class="shdr"><div><div class="stitle">Этап 3 (декабрь 2026): свежий раунд <code>Qwen4-35B-A3B</code> / <code>Swift-Qwen4</code></div><div class="ssub">Совокупность методик: неравномерный квант + <code>PLE</code> в RAM + новый <code>MTP</code> + <code>INT8 KV</code> в <code>Strata</code></div></div><div class="tag">13 / 17</div></div>
+  <section class="slide" data-title="Этап 3 (декабрь 2026): раунд Qwen4-35B-A3B / Swift-Qwen4" data-note="Свежий декабрьский раунд (14-15 дек 2026): совокупность методик (неравномерный квант GSQ-RCO/UD-IQ4_XS + PLE в RAM + INT8 KV streaming в pinned RAM + кэш экспертов Strata + обновлённый MTP / DFlash2 + Shadow JSON/diff + дообучение Swift-Qwen4) дала 1M контекста (77.9 tok/s @902K) и до 301.7 tok/s на коде.">
+    <div class="shdr"><div><div class="stitle">Этап 3 (декабрь 2026): свежий раунд <code>Qwen4-35B-A3B</code> / <code>Swift-Qwen4</code></div><div class="ssub">Совокупность методик: неравномерный квант + <code>PLE</code> и <code>INT8 KV streaming</code> в RAM + новый <code>MTP</code> / <code>DFlash2 + Shadow</code></div></div><div class="tag">13 / 18</div></div>
     <div class="body">
       <div class="card">
         <table class="tbl-sm">
           <thead><tr><th>Модель / профиль</th><th>Ключевые параметры запуска</th><th>Скорость на 16 ГБ + 64 ГБ</th><th>Что дало результат</th></tr></thead>
           <tbody>
-            <tr><td><b>Qwen4-35B-A3B UD-IQ4_XS</b></td><td><code>Strata</code>, <code>MTP2</code>, <code>INT8 KV</code>, 1 слот</td><td><code>89–94</code> кор. / <b><code>73–76 @250K</code></b> / <b><code>82.8 @247.5K</code></b></td><td>4-битное качество при высокой скорости даже на реальном 247K репо.</td></tr>
-            <tr><td><b>Qwen4-35B-A3B IQ4</b> (новый MTP)</td><td><code>Strata</code>, обновлённый <code>MTP4</code> (<code>Q8_0→rt-q4_0</code>), <code>INT8 KV</code></td><td><b><code>119 tok/s @188K</code></b></td><td>Обновлённые веса MTP-головы резко подняли принятие 2–4 токенов.</td></tr>
-            <tr><td><b>Swift-Qwen4-35B-A3B</b> (<code>GSQ-RCO IQ3_XXS</code>)</td><td><code>Strata</code>, <code>PLE</code> в RAM, <code>INT8 KV</code>, <code>MTP3/4</code> или <code>DFlash2</code>, tools+vision</td><td><code>109 @53K</code> / <b><code>98–101.6 @247K</code></b></td><td>Два новых 256K-профиля в <code>llama-swap</code> (14–15 дек.); быстрее за счёт сжатого <code>&lt;think&gt;</code>.</td></tr>
-            <tr><td><b>GigaChat 4 37B-A4B</b> (<code>Q4_K_M</code>, 23.3 ГБ)</td><td><code>RustingStrata</code>, 32K, без MTP</td><td><code>29.4–36.8 tok/s</code> (PP 288–472)</td><td>Хороший prefill на русском, но без кэша/MTP и на <code>Q4_K_M</code> уступает <code>Qwen4</code>.</td></tr>
+            <tr><td><b>Qwen4-35B-A3B IQ4</b> (новый <code>MTP4</code>)</td><td><code>Strata</code>, обновлённый <code>MTP4</code> (7 дек.), <code>INT8 KV</code>, RAM-кэш бесед</td><td><b><code>119.1 @188K</code></b> / <b><code>98.4 @247K</code></b></td><td>Замена MTP-головы дала <code>+27%</code> на 188K и <code>+12%</code> на 247K.</td></tr>
+            <tr><td><b>Swift-Qwen4-35B-A3B</b> (<code>GSQ-RCO IQ3_XXS</code>)</td><td><code>Strata</code>, <code>PLE</code> в RAM, <code>INT8 KV streaming</code> в pinned RAM, <code>MTP4</code></td><td><code>105.2 @53K</code> / <b><code>103.3 @512K</code></b> / <b><code>77.9 @902K (1M)</code></b></td><td>Вынос 10.3 ГБ KV в RAM отдал VRAM под 8 439/10 240 экспертов — 1M быстрее <code>q4_0</code> в VRAM!</td></tr>
+            <tr><td><b>Swift-Qwen4 + DFlash2 + Shadow</b></td><td><code>alesha main</code>, <code>DFlash2</code> + <code>suffix</code> + <code>Shadow JSON/diff</code>, <code>INT8 KV streaming</code></td><td><b><code>301.7</code></b> (код) / <b><code>216.4</code></b> (JSON) / <b><code>194.9 @512K</code></b></td><td>Лучший одиночный агент: <code>+58%</code> на JSON и <code>+73%</code> на правках кода поверх базового <code>DFlash2</code>.</td></tr>
+            <tr><td><b>GigaChat 4 37B-A4B</b> (<code>Q4_K_M</code>, 23.3 ГБ)</td><td><code>RustingStrata</code>, 32K, без спекуляции</td><td><code>29.4–36.8 tok/s</code> (PP 288–472)</td><td>Хороший prefill на русском, но без кэша/MTP и на <code>Q4_K_M</code> заметно уступает <code>Qwen4</code>.</td></tr>
           </tbody>
         </table>
       </div>
@@ -365,8 +366,32 @@
   </section>
 
   <!-- 14 -->
+  <section class="slide" data-title="Прорыв декабря: 1M контекста, 301.7 tok/s и 2 слота" data-note="Три главные находки 14-15 декабря: (1) KV streaming в pinned RAM оказался БЫСТРЕЕ q4_0 в VRAM (77.9 vs 59.2 на 902K и 103.3 vs 90.8 на 512K), потому что освободил 16 ГБ под экспертов; (2) DFlash2 + suffix + Shadow JSON/diff дал 301.7 tok/s на коде и 194.9 на 512K; (3) 2 параллельных слота дают ~124-130.5 tok/s суммарно, а парковка 54K-сессии в RAM даёт TTFT 0.17-0.23 с.">
+    <div class="shdr"><div><div class="stitle">Прорыв 14–15 декабря: 1M контекста, 301.7 tok/s и 2 слота</div><div class="ssub">Как вынос KV в RAM освободил 16 ГБ VRAM под экспертов и ускорил 1M</div></div><div class="tag">14 / 18</div></div>
+    <div class="body">
+      <div class="grid3">
+        <div class="card">
+          <h3 style="color:var(--cyan)">1M через KV streaming</h3>
+          <p>На 1M <code>INT8 KV</code> весит <b>10.31 ГБ</b> и стримится из pinned RAM, освобождая 16 ГБ VRAM под <b>8 439 из 10 240 экспертов</b>. Итог: на 902K <b>77.9 tok/s</b> (быстрее <code>q4_0</code> в VRAM — 59.2!) и <b>103.3 tok/s</b> на 512K.</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--green)">До 301.7 tok/s на коде</h3>
+          <p>Для прозы и длинного поиска лучше <code>MTP4</code> (<b>101–105 tok/s</b>, prefill 2.8–3.3K). Для правок кода и JSON — связка <code>DFlash2 + suffix + Shadow</code>: <b>216.4</b> JSON, <b>301.7 tok/s</b> code-edit и <b>194.9</b> даже на 512K!</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--amber)">2 слота + парковка в RAM</h3>
+          <p>Две параллельные длинные сессии идут на <b>124–130.5 tok/s суммарно</b> (~62–65 на слот). Парковка 54K-беседы в RAM занимает ~1 ГБ (~350 мс), а возврат в диалог даёт <b>TTFT 0.17–0.23 с</b>!</p>
+        </div>
+      </div>
+      <div class="strip">
+        <b>Честные границы:</b> длинный 1M retrieval подтверждён на <code>MTP4</code> (902K), на 2 слотах × 1M нужно 2×10.3 ГБ RAM; а оптимизация prefill head-alias на 4060 Ti оказалась вредной (уронила prefill 247K с 2 874 до 1 237 tok/s).
+      </div>
+    </div>
+  </section>
+
+  <!-- 14 -->
   <section class="slide" data-title="Экстремальный кейс: DeepSeek 4 Flash на NVMe SSD" data-note="Отдельный слайд по экстремальному запуску гигантских MoE вроде DeepSeek 4 Flash (~250+ ГБ даже в 2 битах) на домашнем ПК: 3-уровневая память (VRAM + DDR5 + NVMe SSD) + экстремальные кванты 1-2 бита + спекуляция дают ~5-10 tok/s вместо 0.2 tok/s.">
-    <div class="shdr"><div><div class="stitle">Экстремальный кейс: <code>DeepSeek 4 Flash</code> в 1–2 битах через NVMe SSD</div><div class="ssub">Как запустить модель на сотни миллиардов параметров дома и получить ~5–10 tok/s</div></div><div class="tag">14 / 17</div></div>
+    <div class="shdr"><div><div class="stitle">Экстремальный кейс: <code>DeepSeek 4 Flash</code> в 1–2 битах через NVMe SSD</div><div class="ssub">Как запустить модель на сотни миллиардов параметров дома и получить ~5–10 tok/s</div></div><div class="tag">15 / 18</div></div>
     <div class="body">
       <div class="grid3">
         <div class="card">
@@ -388,23 +413,23 @@
     </div>
   </section>
 
-  <!-- 15 -->
-  <section class="slide" data-title="Результаты с июля по декабрь: от 18 до 100+ tok/s" data-note="Я начал в мае 2026 года. Дальше покажу летние и осенние замеры. июль-август (18 tok/s -> пик 59-62 -> fit on), сентябрь (UD-Q2_K_XL 115 -> 74 @123K), октябрь (Mirai/Sage на 250K), ноябрь (Strata 125B 52-57 tok/s @250K + Looped), декабрь (Qwen4/Swift 98-119 tok/s @188-247K).">
-    <div class="shdr"><div><div class="stitle">Результаты с июля по декабрь: от 18 до 100+ tok/s на одном ПК</div><div class="ssub">Как менялись результаты на <code>RTX 4060 Ti 16 ГБ + 64 ГБ DDR5</code> с июля по декабрь 2026</div></div><div class="tag">15 / 17</div></div>
+  <!-- 16 -->
+  <section class="slide" data-title="Результаты с июля по декабрь: от 18 до 300+ tok/s и 1M контекста" data-note="Я начал в мае 2026 года. Дальше покажу летние и осенние замеры: июль-август (18 tok/s -> пик 59-62 -> fit on), сентябрь (UD-Q2_K_XL 115 -> 74 @123K), октябрь (Mirai/Sage на 250K), ноябрь (Strata 125B 52-57 tok/s @250K + Looped), декабрь (Qwen4/Swift 1M контекста 77.9 @902K, 103.3 @512K и до 301.7 tok/s на коде).">
+    <div class="shdr"><div><div class="stitle">Результаты с июля по декабрь: от 18 до 300+ tok/s и 1M контекста</div><div class="ssub">Как менялись результаты на <code>RTX 4060 Ti 16 ГБ + 64 ГБ DDR5</code> с июля по декабрь 2026</div></div><div class="tag">16 / 18</div></div>
     <div class="body">
       <div class="timeline">
         <div class="tstep"><div class="tdate">Июль – Август</div><div class="tdesc">Плотные 27B (<b>18 tok/s</b>), ручной подбор оффлоада экспертов (острый пик <b>59–62</b>), переход с <code>tq3_0</code> на <code>q4_0</code> KV и приход <code>fit on</code>.</div></div>
         <div class="tstep"><div class="tdate">Сентябрь</div><div class="tdesc"><code>UD-Q2_K_XL</code> + <code>MTP3</code> целиком в 16 ГБ (<b>115 → 74 tok/s @123K</b>) и первые 260K на <code>Bonsai 2</code>.</div></div>
         <div class="tstep"><div class="tdate">Октябрь</div><div class="tdesc">Боевые 250K-профили в <code>llama-swap</code>: <code>Mirai S 27B</code> (2 слота) и <code>Sage APEX</code> (20.8ч стабильности на 256K).</div></div>
         <div class="tstep"><div class="tdate">Ноябрь</div><div class="tdesc">Гибридные 125B MoE в <code>Strata</code> (<code>QNS</code> / <code>UD-IQ3_XXS</code> + <code>DFlash2</code> → <b>52–57 tok/s @250K</b>, CPU Vision) + Looped (<code>Inkling-2-Mini</code> до <b>225K</b>).</div></div>
-        <div class="tstep"><div class="tdate">Декабрь</div><div class="tdesc"><code>Qwen4-35B-A3B</code> и <code>Swift-Qwen4</code> (неравномерный <code>IQ3/IQ4</code> + <code>PLE</code> в RAM + новый <code>MTP</code> + <code>INT8 KV</code>) → <b>98–119 tok/s @188K–247K</b>!</div></div>
+        <div class="tstep"><div class="tdate">Декабрь</div><div class="tdesc"><code>Qwen4-35B-A3B</code> и <code>Swift-Qwen4</code> (новый <code>MTP</code>, <code>INT8 KV streaming</code> в RAM, <code>DFlash2 + Shadow</code>, 2 слота с парковкой в RAM) → <b>1M контекста</b> (<b>77.9 @902K</b>, <b>103.3 @512K</b>) и до <b>301.7 tok/s</b> на правках кода!</div></div>
       </div>
     </div>
   </section>
 
   <!-- 16 -->
   <section class="slide" data-title="Перспективные новинки на горизонте (не проверены)" data-note="Бэклог методик конца 2026, которые я ещё не гонял на srv-test: подробно как работает Harness LoRA (RL внутри реальных харнессов Pi/OpenCode/Hermes, без личного опыта эксплуатации), TurboQuant, Pass-1 KV commit, Basalt-Ada STQ, Ternary-Bonsai-2.5-27B (~5.9 ГБ), gpu-unlock-ada и llm.asm.">
-    <div class="shdr"><div><div class="stitle">Перспективные новинки на горизонте (мной ещё не проверены)</div><div class="ssub">Направления конца 2026 года, которые ещё предстоит обкатать на своём стенде</div></div><div class="tag">16 / 17</div></div>
+    <div class="shdr"><div><div class="stitle">Перспективные новинки на горизонте (мной ещё не проверены)</div><div class="ssub">Направления конца 2026 года, которые ещё предстоит обкатать на своём стенде</div></div><div class="tag">17 / 18</div></div>
     <div class="body">
       <div class="grid2">
         <div class="card">
@@ -427,10 +452,10 @@
     </div>
   </section>
 
-  <!-- 17 -->
-  <section class="slide hero" data-title="Главные выводы и ссылки" data-note="Четыре главных вывода: шина памяти важнее терафлопс; ускорение в 5 раз — это сумма архитектуры, умного квантования, кэша и спекуляции; проверяйте на реальной длине и качестве; llama-swap превращает эксперименты в рабочий инструмент. Спасибо, готов к вопросам!">
-    <div class="tag">17 / 17 · Итоги</div>
-    <h1>Мои результаты на одной видеокарте<br><span style="color:var(--green)">от 18 до 100+ tok/s на 250K</span></h1>
+  <!-- 18 -->
+  <section class="slide hero" data-title="Главные выводы и ссылки" data-note="Четыре главных вывода: шина памяти важнее терафлопс; ускорение до 300+ tok/s и 1M контекста — это сумма архитектуры, умного квантования, кэша, KV streaming и спекуляции; проверяйте на реальной длине и качестве; llama-swap превращает эксперименты в рабочий инструмент. Спасибо, готов к вопросам!">
+    <div class="tag">18 / 18 · Итоги</div>
+    <h1>Мои результаты на одной видеокарте:<br><span style="color:var(--green)">от 18 до 300+ tok/s и 1M контекста</span></h1>
     <p class="lead">1. Шина памяти важнее «голых терафлопс» • 2. Ускорение — это сумма архитектуры, умного квантования, кэша и спекуляции • 3. Проверяйте на реальной глубине и качестве • 4. <code>llama-swap</code> превращает эксперименты в удобный рабочий инструмент.</p>
     <div class="pills">
       <span class="pill">github.com/Realmagnum/benchmark-models</span>
@@ -444,7 +469,7 @@
 <div class="progress" id="progress"></div>
 <div class="hud">
   <div>
-    <span id="counter">01 / 17</span> · <span id="stitle-hud">Локальные LLM на практике</span>
+    <span id="counter">01 / 18</span> · <span id="stitle-hud">Локальные LLM на практике</span>
   </div>
   <div class="hud-btns">
     <span class="timer" id="timer">30:00</span>
