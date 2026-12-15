@@ -123,11 +123,11 @@
           </ul>
         </div>
         <div class="card">
-          <h3 style="color:var(--green)">3 инструмента профилирования llama.cpp</h3>
+          <h3 style="color:var(--green)">3 инструмента профилирования + дисциплина</h3>
           <ul>
-            <li><code>GGML_SCHED_DEBUG=2</code> — ловит тихие фолбэки тяжёлых операций (FlashAttention, matmul) на CPU.</li>
-            <li><code>nsys</code> (Nsight Systems) — показывает столлы CUDA API и реальное время ядер.</li>
-            <li><b>Отладка CUDA Graphs</b> — проверка, что граф переигрывается, а не перестраивается на каждом токене.</li>
+            <li><code>nvidia-smi --lock-gpu-clocks=2800</code> — без лока карта сбрасывает буст (занижение в <b>1.5–2×</b>). На Ada <code>CUDA 12.8</code> на <b>+30%</b> быстрее <code>13.2</code>.</li>
+            <li><code>GGML_SCHED_DEBUG=2</code> — ловит тихие фолбэки на CPU; <code>nsys</code> — таймлайн ядер.</li>
+            <li><b>CUDA Graphs</b> — проверка, что граф переигрывается, а не перестраивается на каждом токене.</li>
           </ul>
         </div>
       </div>
@@ -172,27 +172,27 @@
   </section>
 
   <!-- 7 -->
-  <section class="slide" data-title="Стена №2: Длинный контекст и KV-кэш" data-note="На 4K всё летает, на 128K-250K память съедает KV-кэш. В llama.cpp Q4_0 KV экономит память в 4 раза, но может ронять скорость на 37%! По умолчанию берите INT8/FP8 KV; плюс есть TurboQuant.">
-    <div class="shdr"><div><div class="stitle">Стена №2: Длинный контекст и KV-кэш</div><div class="ssub">Честный компромисс между экономией VRAM и скоростью генерации</div></div><div class="tag">06 / Блок 3</div></div>
+  <section class="slide" data-title="Стена №2: KV-кэш и ранние тесты" data-note="Уже на 4K->28K KV выходит из 32 МБ L2-кэша в DRAM. В ранних тестах на srv-test треллис-KV tq3_0 провалился в 4 раза, а обычный mainline q4_0 обогнал q8_0 в 2.5-8x на 100K-250K и удержал 512K. На плотной Qwen3.8-27B Q4_0 может тормозить на 37%.">
+    <div class="shdr"><div><div class="stitle">Стена №2: Малый/длинный контекст и KV-кэш</div><div class="ssub">Ранние эксперименты на srv-test vs контраст на плотной модели</div></div><div class="tag">06 / Блок 3</div></div>
     <div class="body"><div class="chart-wrap"><img src="../charts/03_kv_cache_tradeoff.png" alt="KV Cache Tradeoff"></div></div>
   </section>
 
   <!-- 8 -->
-  <section class="slide" data-title="Prefix Caching и экономия VRAM" data-note="В агентском цикле 90% промпта повторяется. RadixAttention в SGLang переиспользует префикс и режет TTFT на порядок. А мой любимый лайфхак на 16 ГБ — вынос Vision mmproj на CPU (экономия 1+ ГБ VRAM).">
-    <div class="shdr"><div><div class="stitle">Prefix Caching и экономия каждого мегабайта</div><div class="ssub">Как не пересчитывать промпт на каждом шаге агента</div></div><div class="tag">07 / Блок 3</div></div>
+  <section class="slide" data-title="Prefix Caching, --fit и экономия VRAM" data-note="В агентском цикле 90% промпта повторяется. RadixAttention в SGLang и LCP в llama.cpp (99.9% hit, по слотам!) режут TTFT до 0.1 с. Плюс не мешайте -ngl 99 с --fit (4x) и выносите Vision mmproj на CPU.">
+    <div class="shdr"><div><div class="stitle">Prefix Caching, <code>--fit</code> и экономия каждого мегабайта</div><div class="ssub">Как не пересчитывать промпт и не терять 4× на оффлоаде</div></div><div class="tag">07 / Блок 3</div></div>
     <div class="body">
       <div class="grid3">
         <div class="card">
-          <h3 style="color:var(--cyan)">vLLM vs SGLang</h3>
-          <p><code>vLLM</code> кэширует блоками по 16 токенов (<code>xxhash</code> быстрее <code>sha256</code>). <code>SGLang RadixAttention</code> строит дерево префиксов произвольной длины — до <b>6.4×</b> ускорения на RAG и агентах.</p>
+          <h3 style="color:var(--cyan)">Prefix Caching &amp; LCP</h3>
+          <p><code>SGLang RadixAttention</code> (до <b>6.4×</b> на RAG). На <code>srv-test</code> 2-слотовый <code>LCP</code> даёт <b>99.9% hit (~0.1 с)</b>, но кэш живёт <b>по слотам</b>.</p>
         </div>
         <div class="card">
-          <h3 style="color:var(--violet)">KV на RAM и NVMe</h3>
-          <p><code>LMCache</code> шарит KV между GPU, RAM и диском; <code>MFlashKV</code> (MiniMax) читает KV напрямую с NVMe SSD (~14.2 мс/токен на 768 сессиях).</p>
+          <h3 style="color:var(--violet)"><code>--fit</code> без <code>-ngl 99</code></h3>
+          <p><code>-ngl 99</code> на MoE уводит все эксперты в RAM (12.8 tok/s). Правильно: <code>--fit on</code> и <code>fit-ctx = -c</code> → <b>54.9 tok/s (4×)</b>.</p>
         </div>
         <div class="card" style="border-color:var(--green)">
           <h3 style="color:var(--green)">Лайфхак: CPU Vision</h3>
-          <p>Выгрузка <code>mmproj</code> на CPU (<code>--no-mmproj-offload</code>) освобождает <b>1–1.3 ГБ VRAM</b> под контекст. На <code>srv-test</code>: <b>57.0 tok/s @250K</b> с картинками!</p>
+          <p>Выгрузка <code>mmproj</code> на CPU (<code>--no-mmproj-offload</code>) освобождает <b>1–1.3 ГБ VRAM</b>. На <code>srv-test</code>: <b>57.0 tok/s @250K</b> с картинками!</p>
         </div>
       </div>
     </div>
@@ -250,6 +250,12 @@
   </section>
 
   <!-- 11 -->
+  <section class="slide" data-title="Looped-трансформеры: цена в KV-кэше" data-note="У Looped-моделей есть скрытая цена: каждый проход хранит свой KV. Крошечная OrbitLM-1.8B упирается в 27.5-44K на 16 ГБ, а Inkling-2-Mini обрывается на 262K до 9 tok/s. Решение: dynamic unload DSpark (maya-ik2) или Pass-1 KV commit в Adaptive-Looped-Qwen4.">
+    <div class="shdr"><div><div class="stitle">Looped-трансформеры: цена в KV-кэше и как с ней жить</div><div class="ssub">Сравнение OrbitLM-1.8B, Inkling-2-Mini, Looped-Qwen3.8-FN и Adaptive-Looped-Qwen4</div></div><div class="tag">10 / Блок 4</div></div>
+    <div class="body"><div class="chart-wrap"><img src="../charts/07_looped_kv_comparison.png" alt="Looped KV Comparison"></div></div>
+  </section>
+
+  <!-- 12 -->
   <section class="slide" data-title="Мой график: обрыв кэша экспертов" data-note="Вот мои реальные грабли с Looped-Qwen3.8-Flash-Next на srv-test: на 64K — 41.3 tok/s (expert cache hit 66-82%), на 128K+ KV вытеснил экспертов, hit упал в 0%, скорость рухнула до 7 tok/s.">
     <div class="shdr"><div><div class="stitle">Мой самый показательный график: обрыв кэша</div><div class="ssub">Когда KV-кэш вытесняет горячих экспертов из 16 ГБ VRAM</div></div><div class="tag">10 / Блок 4</div></div>
     <div class="body"><div class="chart-wrap"><img src="../charts/04_moe_engram_vs_cliff.png" alt="Expert Cache Cliff"></div></div>
@@ -296,8 +302,8 @@
           <p>В <code>GSQ-RCO-IQ3_XXS</code> (14.03 ГБ) или <code>STQ-Basalt 2.75bpw</code> полностью влезает в 16 ГБ VRAM + 20 ГБ N-gram в DDR5. Плюс <code>Multilingual-Fix-LoRA</code> (17.7 МБ) от смешения языков.</p>
         </div>
         <div class="card">
-          <h3 style="color:var(--green)"><code>Harness LoRA</code> (Hugging Face)</h3>
-          <p>Адаптеры под конкретный агентный харнесс (Pi, Hermes, OpenCode): точность на <code>Terminal-Bench 2.1</code> выросла <b>39% → 55%</b>, а расход токенов упал вдвое (<b>2.9K → 1.5K</b>).</p>
+          <h3 style="color:var(--green)"><code>Harness LoRA</code> <span style="font-size:14px; color:var(--amber); font-weight:600;">[теория · без личного опыта]</span></h3>
+          <p>По данным Hugging Face, адаптеры под Pi / Hermes / OpenCode подняли точность на <code>Terminal-Bench 2.1</code> (<b>39% → 55%</b>) и вдвое снизили расход токенов (<b>2.9K → 1.5K</b>). На своём стенде пока не эксплуатировал.</p>
         </div>
         <div class="card">
           <h3 style="color:var(--amber)"><code>gpu-unlock-ada</code></h3>
@@ -336,8 +342,8 @@
     <div class="body">
       <div class="card">
         <ul style="font-size:21px; line-height:1.65;">
-          <li><b style="color:var(--rose)">1. Мерять 256 токенов на лёгком датасете:</b> скрывает и обрыв на 128K, и деградацию квантов (27% прироста в коротком тесте → 2% в реальной генерации).</li>
-          <li><b style="color:var(--amber)">2. Включать <code>Q4_0 KV</code> «на всякий случай»:</b> в <code>llama.cpp</code> на 261K это режет скорость генерации на <b>37%</b> (<code>Q5_0</code> — на <b>51%</b>).</li>
+          <li><b style="color:var(--rose)">1. Мерять без <code>--lock-gpu-clocks=2800</code> и на 256 токенах:</b> занижает в 1.5–2× и скрывает обрыв на 128K.</li>
+          <li><b style="color:var(--amber)">2. Мешать <code>-ngl 99</code> и <code>--fit</code> (4×) или брать треллис-KV <code>tq3_0</code>:</b> выбор KV зависит от реализации (mainline <code>q4_0</code> на MoE быстрее, а на Dense <code>Q4_0</code> может резать −37%).</li>
           <li><b style="color:var(--rose)">3. Допустить <code>expert cache hit = 0%</code>:</b> на 16 ГБ VRAM скорость падает с <b>41.3</b> до <b>7.1 tok/s</b> из-за подкачки по PCIe.</li>
           <li><b style="color:var(--amber)">4. Делать REAP-прунинг без проверки русского:</b> выкидывание 50% экспертов вслепую убивает русский язык.</li>
           <li><b style="color:var(--cyan)">5. Держать PLE/Engram на ZFS с <code>recordsize 1M</code>:</b> чтение по 4 КБ тормозит инференс; переносите на <code>ext4</code> или <code>--ple-io ram</code>.</li>

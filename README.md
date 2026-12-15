@@ -8,9 +8,9 @@
 
 ## Материалы презентации (30 мин + 10 мин Q&A)
 
-- [HTML-презентация (17 слайдов, тёмная тема)](slides/deck.html) — открывается в браузере офлайн (`←/→` навигация, `S` заметки спикера, `T`/`R` таймер на 30 мин, `G` сетка, `F` полный экран).
+- [HTML-презентация (18 слайдов, тёмная тема)](slides/deck.html) — открывается в браузере офлайн (`←/→` навигация, `S` заметки спикера, `T`/`R` таймер на 30 мин, `G` сетка, `F` полный экран).
 - [Сценарий и тезисы спикера + Q&A](slides/script.md) — пошаговый текст выступления на 30 минут с таймингом и ответами на 8 вопросов.
-- [Графики и схемы (`charts/`)](charts/) — 6 PNG-визуалов высокого разрешения (`01_memory_hierarchy.png` .. `06_engine_matrix_2026.png`).
+- [Графики и схемы (`charts/`)](charts/) — 7 PNG-визуалов высокого разрешения (`01_memory_hierarchy.png` .. `07_looped_kv_comparison.png`).
 
 ---
 
@@ -19,6 +19,7 @@
 - [Дайджест канала @fuckup_files (август–декабрь 2026)](research/fuckup-files-digest-2026-08-12.md) — 402 поста за 4 месяца: локальные модели, движки, квантизация, тесты KV-кэша, оффлоад, `gpu-unlock` и хронологический индекс.
 - [Дайджест канала TEO | SMART GLASSES ENJOYER (октябрь–декабрь 2026)](research/teo-channel-digest-2026-10-12.md) — 8 еженедельных выпусков и 8 GitHub-сводок: реальные замеры на 12–16 ГБ VRAM (`4060`/`5060 Ti`/`5070`/`3080m`), `Basalt-Ada`, `condor`, `TurboPrefill`, `nvidia_greenboost`, `Harness LoRA` и каталог репозиториев.
 - [Свежий срез по Qwen3.8-Flash-Next, Qwen4-35B-A3B и производным (на 14.12.2026)](research/qwen38-qwen4-latest-2026-12.md) — актуальные релизы HF/GitHub (`Basalt-Ada v0.7.3-ada.2`, `Strata v0.2.30`, `STQ-Basalt 16GB`, `Swift-Qwen4`, `Looped-Qwen4`, `Gyro-S v3`, `Edge0-120B/145B`) и топ-5 кандидатов для прогона на 16 ГБ VRAM + 64 ГБ DDR5.
+- [Ранние эксперименты на `srv-test` и сравнение KV-кэша в Looped-трансформерах](research/early-kv-and-looped-experiments.md) — август–сентябрь 2026 (`--lock-gpu-clocks=2800`, `CUDA 12.8`, `tq3_0` vs `q4_0` на 256K/512K) + таблица `OrbitLM` / `Inkling-2-Mini` / `Looped-Qwen3.8-FN` / `Adaptive-Looped-Qwen4`.
 - [Исследовательская база по методам ускорения (декабрь 2026)](research/local-inference-research-2026.md) — выжимка из [Локального максимума](https://alesha.pro/), `inference-optimization-playbook` и внешних источников конца 2026 года, разложенная по блокам доклада для стенда 16 ГБ VRAM + 64 ГБ DDR5.
 
 ---
