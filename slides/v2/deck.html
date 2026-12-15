@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Локальные LLM на практике: эволюция моделей и ускорения за полгода</title>
+<title>Локальные LLM на практике: опыт с мая по декабрь 2026 года</title>
 <style>
   :root {
     --bg: #0B1020; --card: #131B2E; --border: #1F2A44;
@@ -110,9 +110,9 @@
 <div class="deck" id="deck">
 
   <!-- 1 -->
-  <section class="slide hero active" data-title="Локальные LLM на практике" data-note="Привет! Сегодня поделюсь практическим опытом запуска локальных моделей на обычном домашнем ПК (RTX 4060 Ti 16 ГБ + 64 ГБ DDR5) через единый шлюз llama-swap. Пойдём по реальной хронологии с июля по декабрь 2026: от первых 18 tok/s до 100+ tok/s на длинном контексте.">
-    <div class="tag">Практический опыт · Июль – Декабрь 2026</div>
-    <h1>Локальные LLM на практике:<br><span style="color:var(--cyan)">эволюция моделей и ускорения</span><br>за полгода</h1>
+  <section class="slide hero active" data-title="Локальные LLM на практике" data-note="Привет! Сегодня поделюсь практическим опытом запуска локальных моделей на обычном домашнем ПК (RTX 4060 Ti 16 ГБ + 64 ГБ DDR5) через единый шлюз llama-swap. Начал я в мае 2026 года. Сегодня покажу, как менялись мои настройки до декабря.">
+    <div class="tag">Практический опыт · Май – декабрь 2026</div>
+    <h1>Локальные LLM на практике:<br><span style="color:var(--cyan)">как я ускорял ответы моделей</span></h1>
     <p class="lead">Реальный опыт на домашнем ПК (RTX 4060 Ti 16 ГБ + 64 ГБ DDR5) и профилях <code>llama-swap</code>: как менялись модели, кванты, кэш и скорость.</p>
     <div class="pills">
       <span class="pill">Realmagnum/benchmark-models</span>
@@ -213,8 +213,8 @@
   </section>
 
   <!-- 6 -->
-  <section class="slide" data-title="Этап 1 (июль – сентябрь): первые модели и параметры" data-note="Разбор летних моделей с конкретными параметрами: почему Qwen3.8-27B упёрлась в 18 tok/s, почему LFM2.5 дала 174 tok/s, как треллис-KV tq3_0 обрушил Qwen3.6 до 10.4 tok/s и как обычный q4_0 KV + MTP3 в mainline дали 115 -> 74 tok/s.">
-    <div class="shdr"><div><div class="stitle">Этап 1 (июль – сентябрь): первые модели и параметры</div><div class="ssub">От плотных 18 tok/s к первому прорыву на 115 tok/s и 256K контекста</div></div><div class="tag">06 / 17</div></div>
+  <section class="slide" data-title="Этап 1 (июль – сентябрь): сравнение моделей и настроек" data-note="Разбор летних моделей с конкретными параметрами: почему Qwen3.8-27B упёрлась в 18 tok/s, почему LFM2.5 дала 174 tok/s, как треллис-KV tq3_0 обрушил Qwen3.6 до 10.4 tok/s и как обычный q4_0 KV + MTP3 в mainline дали 115 -> 74 tok/s.">
+    <div class="shdr"><div><div class="stitle">Этап 1 (июль – сентябрь): сравнение моделей и настроек</div><div class="ssub">От плотных 18 tok/s к первому прорыву на 115 tok/s и 256K контекста</div></div><div class="tag">06 / 17</div></div>
     <div class="body">
       <div class="card">
         <table class="tbl-sm">
@@ -389,8 +389,8 @@
   </section>
 
   <!-- 15 -->
-  <section class="slide" data-title="Хронология за полгода: от 18 до 100+ tok/s" data-note="Вся эволюция за 6 месяцев на одном и том же ПК: июль-август (18 tok/s -> пик 59-62 -> fit on), сентябрь (UD-Q2_K_XL 115 -> 74 @123K), октябрь (Mirai/Sage на 250K), ноябрь (Strata 125B 52-57 tok/s @250K + Looped), декабрь (Qwen4/Swift 98-119 tok/s @188-247K).">
-    <div class="shdr"><div><div class="stitle">Хронология за полгода: от 18 до 100+ tok/s на одном ПК</div><div class="ssub">Как менялись результаты на <code>RTX 4060 Ti 16 ГБ + 64 ГБ DDR5</code> с июля по декабрь 2026</div></div><div class="tag">15 / 17</div></div>
+  <section class="slide" data-title="Результаты с июля по декабрь: от 18 до 100+ tok/s" data-note="Я начал в мае 2026 года. Дальше покажу летние и осенние замеры. июль-август (18 tok/s -> пик 59-62 -> fit on), сентябрь (UD-Q2_K_XL 115 -> 74 @123K), октябрь (Mirai/Sage на 250K), ноябрь (Strata 125B 52-57 tok/s @250K + Looped), декабрь (Qwen4/Swift 98-119 tok/s @188-247K).">
+    <div class="shdr"><div><div class="stitle">Результаты с июля по декабрь: от 18 до 100+ tok/s на одном ПК</div><div class="ssub">Как менялись результаты на <code>RTX 4060 Ti 16 ГБ + 64 ГБ DDR5</code> с июля по декабрь 2026</div></div><div class="tag">15 / 17</div></div>
     <div class="body">
       <div class="timeline">
         <div class="tstep"><div class="tdate">Июль – Август</div><div class="tdesc">Плотные 27B (<b>18 tok/s</b>), ручной подбор оффлоада экспертов (острый пик <b>59–62</b>), переход с <code>tq3_0</code> на <code>q4_0</code> KV и приход <code>fit on</code>.</div></div>
@@ -430,7 +430,7 @@
   <!-- 17 -->
   <section class="slide hero" data-title="Главные выводы и ссылки" data-note="Четыре главных вывода: шина памяти важнее терафлопс; ускорение в 5 раз — это сумма архитектуры, умного квантования, кэша и спекуляции; проверяйте на реальной длине и качестве; llama-swap превращает эксперименты в рабочий инструмент. Спасибо, готов к вопросам!">
     <div class="tag">17 / 17 · Итоги</div>
-    <h1>За полгода на том же ПК:<br><span style="color:var(--green)">от 18 до 100+ tok/s на 250K</span></h1>
+    <h1>Мои результаты на одной видеокарте<br><span style="color:var(--green)">от 18 до 100+ tok/s на 250K</span></h1>
     <p class="lead">1. Шина памяти важнее «голых терафлопс» • 2. Ускорение — это сумма архитектуры, умного квантования, кэша и спекуляции • 3. Проверяйте на реальной глубине и качестве • 4. <code>llama-swap</code> превращает эксперименты в удобный рабочий инструмент.</p>
     <div class="pills">
       <span class="pill">github.com/Realmagnum/benchmark-models</span>

@@ -91,12 +91,8 @@ def edit(model,recording=None):
     elif code==goal: print('Код совпал, но формат блока отличается.')
     else:print('Ответ отличается от эталона. Файл не изменён.')
 
-def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode',choices=['check','cache','edit','replay'])
-    parser.add_argument('--switch',action='store_true',help='Разрешить смену модели на свободном стенде')
-    args=parser.parse_args()
-    if args.mode=='replay':
+def run(mode, switch, interactive=False):
+    if mode=='replay':
         print('Архив результатов. Модели не запускаются.')
         for record in json.loads(Path(__file__).with_name('recorded.json').read_text(encoding='utf-8')):
             edit(None,record)
@@ -106,14 +102,53 @@ def main():
     active=[m.get('model',m.get('id',m.get('name','?'))) if isinstance(m,dict) else str(m) for m in running]
     print('Загруженные модели',active or 'отсутствуют')
     for key,route in ROUTES.items():print(key,route,'есть в списке' if route in ids else 'нет в списке')
-    if args.mode=='check':return
-    route=ROUTES[args.mode]
+    if mode=='check':return
+    route=ROUTES[mode]
     if route not in ids: raise RuntimeError('У этого шлюза нет нужного профиля.')
-    if any(m!=route for m in active) and not args.switch:
-        raise RuntimeError('Загружен другой профиль. Только на свободном стенде повторите с --switch.')
+    if any(m!=route for m in active) and not switch:
+        if not interactive:
+            raise RuntimeError('Загружен другой профиль. Только на свободном стенде повторите с --switch.')
+        print('Смена модели может прервать запрос другого пользователя.')
+        if input('Стенд свободен? Для переключения введите «да» или нажмите Enter для отмены. ').strip().lower() not in ('да','yes','y'):
+            print('Переключение отменено.')
+            return
     print('Прогрев модели. Этот запрос считаем отдельно.',flush=True)
     query(route,[ask('Сколько будет 17 + 25? Ответь только числом.')],64,False)
-    (cache if args.mode=='cache' else edit)(route)
+    (cache if mode=='cache' else edit)(route)
+
+MODES = {'1': 'check', '2': 'replay', '3': 'cache', '4': 'edit'}
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('mode', nargs='?', choices=list(MODES.values()),
+                        help='Без параметров откроется меню')
+    parser.add_argument('--switch', action='store_true', help='Разрешить смену модели на свободном стенде')
+    args = parser.parse_args()
+    if args.mode:
+        return run(args.mode, args.switch)
+    while True:
+        print("\nЛокальные языковые модели   /   Александр\n"
+              "  1  Проверить llama-swap без загрузки модели\n"
+              "  2  Сравнить два сохранённых ответа без подключения к серверу\n"
+              "  3  Задать два вопроса по документу (Swift MTP4, живой запуск)\n"
+              "  4  Изменить одну строку файла (Swift DFlash2, живой запуск)\n"
+              "  0  Выход")
+        try:
+            choice = input("Выберите пункт [0–4] > ").lstrip("\ufeff").strip().lower()
+            if choice in ('0','q','exit','выход'):
+                return
+            mode = MODES.get(choice, choice)
+            if mode not in MODES.values():
+                print('Введите номер от 0 до 4.')
+                continue
+            run(mode, args.switch, interactive=True)
+        except EOFError:
+            print()
+            return
+        except (OSError,ValueError,RuntimeError,KeyError) as e:
+            print('Не удалось завершить показ.', e)
+            print('Для показа без сервера выберите пункт 2.')
+
 if __name__=='__main__':
     try: main()
     except (OSError,ValueError,RuntimeError,KeyError) as e:
