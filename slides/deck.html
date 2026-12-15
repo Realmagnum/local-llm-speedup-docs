@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ускорение локального инференса ИИ — RTX 4060 16 ГБ + 64 ГБ DDR5</title>
+<style>
+  :root {
+    --bg: #0B1020; --card: #131B2E; --border: #1F2A44;
+    --text: #F1F5F9; --muted: #94A3B8;
+    --cyan: #38BDF8; --green: #34D399; --amber: #FBBF24; --rose: #FB7185; --violet: #A78BFA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  .deck { width: 100vw; height: 100vh; position: relative; }
+  .slide {
+    position: absolute; inset: 0; padding: 36px 52px 64px 52px;
+    display: none; flex-direction: column; justify-content: space-between;
+    background: radial-gradient(circle at 85% 15%, rgba(56,189,248,0.07), transparent 45%),
+                radial-gradient(circle at 15% 85%, rgba(52,211,153,0.05), transparent 45%), var(--bg);
+  }
+  .slide.active { display: flex; }
+  .shdr { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--border); padding-bottom: 12px; }
+  .stitle { font-size: clamp(26px, 2.5vw, 40px); font-weight: 700; letter-spacing: -0.5px; }
+  .ssub { font-size: clamp(14px, 1.25vw, 20px); color: var(--muted); margin-top: 4px; }
+  .tag { font-family: 'Cascadia Code', Consolas, monospace; font-size: 15px; padding: 5px 12px; border-radius: 8px; background: var(--card); border: 1px solid #2A3A5C; color: var(--cyan); white-space: nowrap; }
+  .body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; min-height: 0; padding: 14px 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; height: 100%; align-items: stretch; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; }
+  .card h3 { font-size: clamp(18px, 1.5vw, 24px); margin-bottom: 10px; }
+  .card p, .card li { font-size: clamp(15px, 1.2vw, 19px); line-height: 1.5; color: #CBD5E1; }
+  .card ul { padding-left: 20px; }
+  .card li { margin-bottom: 8px; }
+  code { font-family: 'Cascadia Code', Consolas, monospace; background: #0B1020; padding: 2px 6px; border-radius: 5px; color: var(--cyan); font-size: 0.92em; }
+  .chart-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .chart-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: clamp(14px, 1.15vw, 18px); }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: var(--cyan); font-weight: 600; background: #0F172A; }
+  .hero { justify-content: center; align-items: flex-start; gap: 20px; }
+  .hero h1 { font-size: clamp(34px, 3.6vw, 56px); line-height: 1.12; font-weight: 800; max-width: 1100px; }
+  .hero .lead { font-size: clamp(18px, 1.6vw, 26px); color: var(--muted); max-width: 960px; line-height: 1.45; }
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .pill { font-family: 'Cascadia Code', Consolas, monospace; font-size: 16px; padding: 8px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--green); }
+
+  /* HUD & Controls */
+  .hud {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 48px;
+    background: rgba(11, 16, 32, 0.92); border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+    font-size: 14px; color: var(--muted); z-index: 20;
+  }
+  .progress { position: fixed; left: 0; bottom: 48px; height: 3px; background: var(--cyan); transition: width 0.2s ease; z-index: 21; }
+  .hud-btns { display: flex; gap: 8px; align-items: center; }
+  .btn {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 13px;
+  }
+  .btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  .timer { font-family: 'Cascadia Code', Consolas, monospace; color: var(--amber); font-weight: 700; min-width: 64px; text-align: center; }
+
+  /* Speaker Notes Drawer */
+  .notes {
+    position: fixed; right: 20px; bottom: 60px; width: 460px; max-height: 44vh;
+    background: rgba(15, 23, 42, 0.97); border: 1px solid var(--cyan); border-radius: 12px;
+    padding: 16px 20px; display: none; flex-direction: column; gap: 8px; z-index: 30; overflow-y: auto;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+  }
+  .notes.open { display: flex; }
+  .notes h4 { color: var(--cyan); font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .notes p { font-size: 15px; line-height: 1.5; color: #E2E8F0; }
+
+  /* Grid Overview */
+  .grid-view {
+    position: fixed; inset: 0 0 48px 0; background: rgba(11,16,32,0.97);
+    display: none; padding: 28px; overflow-y: auto; z-index: 25;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; align-content: start;
+  }
+  .grid-view.open { display: grid; }
+  .gcard { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; cursor: pointer; }
+  .gcard:hover, .gcard.cur { border-color: var(--cyan); }
+  .gcard .gn { font-family: 'Cascadia Code', monospace; color: var(--cyan); font-size: 13px; }
+  .gcard .gt { font-size: 15px; font-weight: 600; margin-top: 6px; color: var(--text); }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1 -->
+  <section class="slide hero active" data-title="Титул и завязка" data-note="Привет! У меня дома стоит обычный стенд: RTX 4060 Ti 16 ГБ + 64 ГБ DDR5. Я хотел гонять на нём локальных кодинг-агентов на 64K–250K контекста — и последовательно упёрся в 4 стены физики. Расскажу, через какие движки, кванты и грабли я прошёл.">
+    <div class="tag">Вебинар · 30 мин + 10 мин Q&A · Декабрь 2026</div>
+    <h1>Ускорение локального инференса ИИ:<br><span style="color:var(--cyan)">от физики железа к 50–115 tok/s</span><br>на 16 ГБ VRAM + 64 ГБ DDR5</h1>
+    <p class="lead">Личный инженерный путь и реальные замеры на стенде <code>srv-test</code> (RTX 4060 Ti 16 ГБ + 64 ГБ DDR5): квантизация, движки, KV-кэш, MoE + Engram, спекуляция и честные провалы.</p>
+    <div class="pills">
+      <span class="pill">github.com/Realmagnum/benchmark-models</span>
+      <span class="pill">github.com/Realmagnum/local-llm-speedup-docs</span>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide" data-title="Физика железа за 2 минуты" data-note="Главная формула: Объём × Пропускная способность × Стек. На 4060 Ti у нас 288 ГБ/с в VRAM, ~90 ГБ/с в DDR5 и всего 12.8 ГБ/с по PCIe. Prefill упирается в вычисления, Decode — в шину памяти.">
+    <div class="shdr"><div><div class="stitle">Физика железа за 2 минуты</div><div class="ssub">Почему 288 ГБ/с VRAM и 12.8 ГБ/с PCIe диктуют всё</div></div><div class="tag">01 / Блок 1</div></div>
+    <div class="body"><div class="chart-wrap"><img src="../charts/01_memory_hierarchy.png" alt="Memory Hierarchy"></div></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" data-title="Как не обмануться в бенчмарках" data-note="Голые tok/s на 256 токенах врут. Смотрим 4 метрики (TTFT, TPOT/ITL, Prefill, Decode) и проверяем llama.cpp тремя инструментами: GGML_SCHED_DEBUG=2, nsys и CUDA Graphs.">
+    <div class="shdr"><div><div class="stitle">Как не обмануться в бенчмарках</div><div class="ssub">4 обязательные метрики и 3 инструмента поиска реального боттлнека</div></div><div class="tag">02 / Блок 1</div></div>
+    <div class="body">
+      <div class="grid2">
+        <div class="card">
+          <h3 style="color:var(--cyan)">4 метрики вместо «средних tok/s»</h3>
+          <ul>
+            <li><b>TTFT</b> — сколько ждать первый токен (болит на длинном prompt и cold cache).</li>
+            <li><b>TPOT / ITL</b> — плавность генерации после первого токена (memory bandwidth).</li>
+            <li><b>Prefill (tok/s)</b> — скорость чтения контекста (важно для RAG и агентов).</li>
+            <li><b>Decode (tok/s)</b> — скорость печати на конкретной глубине (64K / 128K / 250K).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--green)">3 инструмента профилирования llama.cpp</h3>
+          <ul>
+            <li><code>GGML_SCHED_DEBUG=2</code> — ловит тихие фолбэки тяжёлых операций (FlashAttention, matmul) на CPU.</li>
+            <li><code>nsys</code> (Nsight Systems) — показывает столлы CUDA API и реальное время ядер.</li>
+            <li><b>Отладка CUDA Graphs</b> — проверка, что граф переигрывается, а не перестраивается на каждом токене.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" data-title="Стена №1: Квантизация 2026" data-note="Первая стена: в 16 ГБ влезает 7-8B в FP16, но квантизация всё меняет. На моих замерах плотная модель в 4 битах упирается в 18 tok/s, а MoE и неравномерные 2-3 бита дают 55-115 tok/s.">
+    <div class="shdr"><div><div class="stitle">Стена №1: Квантизация 2026</div><div class="ssub">Реальные замеры скорости и глубины контекста на srv-test</div></div><div class="tag">03 / Блок 2</div></div>
+    <div class="body"><div class="chart-wrap"><img src="../charts/02_quants_speed_srvtest.png" alt="Quants Speed"></div></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide" data-title="Почему нельзя квантовать вслепую" data-note="У 2-3 бит есть подвох: если жать всё подряд, агент зацикливается на tool_call. Чувствительные слои (GDN в FP32, shared_expert_gate, MTP) нужно беречь. Неравномерные GSQ-RCO и UD v3.1 делают это сами.">
+    <div class="shdr"><div><div class="stitle">Почему нельзя квантовать вслепую</div><div class="ssub">Чувствительные тензоры и «война 2-битных квантов»</div></div><div class="tag">04 / Блок 2</div></div>
+    <div class="body">
+      <div class="grid2">
+        <div class="card">
+          <h3 style="color:var(--rose)">Что ломается при грубом квантовании</h3>
+          <ul>
+            <li><b>GatedDeltaNet (GDN):</b> рекуррентное состояние нужно держать в <code>FP32</code> (иначе падает качество).</li>
+            <li><b>MTP-голова и <code>shared_expert_gate</code>:</b> страдают даже на <code>INT8</code>.</li>
+            <li><b>Эффект в агентах:</b> на 1-шаговом чате <code>Bonsai 2</code> и <code>Mirai S</code> равны (~78%), а в <code>AppWorld</code>: <b>89.9%</b> vs <b>64.3%</b> (зацикливание на <code>tool_call</code>).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--green)">Что работает в конце 2026</h3>
+          <ul>
+            <li><b>Неравномерные кванты:</b> <code>ISTA-DASLab GSQ-RCO</code>, <code>Unsloth Dynamic v3.1</code>, <code>STQ</code> (Trellis).</li>
+            <li><b>Пример:</b> <code>Qwen4-35B-A3B GSQ-RCO-IQ3_XXS</code> (14.03 ГБ) обходит по PPL 23-гиговый <code>UD-Q4_K_XL</code>.</li>
+            <li><b>Инструмент:</b> <code>Weight Atlas</code> (<code>atlas.alesha.pro</code>) — карта чувствительности каждого слоя в дБ.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" data-title="Карта движков конца 2026" data-note="Движок выбирают не вообще, а под сценарий: влезает в 16 ГБ для одного — ExLlamaV3/Basalt-Ada; батчи и агенты — vLLM/SGLang; гибрид MoE — Strata/Maya/Glyd; универсал — llama.cpp.">
+    <div class="shdr"><div><div class="stitle">Карта движков конца 2026 года</div><div class="ssub">Под разные режимы памяти и нагрузки на RTX 4060 16 ГБ + 64 ГБ DDR5</div></div><div class="tag">05 / Блок 2</div></div>
+    <div class="body"><div class="chart-wrap"><img src="../charts/06_engine_matrix_2026.png" alt="Engine Matrix"></div></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide" data-title="Стена №2: Длинный контекст и KV-кэш" data-note="На 4K всё летает, на 128K-250K память съедает KV-кэш. В llama.cpp Q4_0 KV экономит память в 4 раза, но может ронять скорость на 37%! По умолчанию берите INT8/FP8 KV; плюс есть TurboQuant.">
+    <div class="shdr"><div><div class="stitle">Стена №2: Длинный контекст и KV-кэш</div><div class="ssub">Честный компромисс между экономией VRAM и скоростью генерации</div></div><div class="tag">06 / Блок 3</div></div>
+    <div class="body"><div class="chart-wrap"><img src="../charts/03_kv_cache_tradeoff.png" alt="KV Cache Tradeoff"></div></div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" data-title="Prefix Caching и экономия VRAM" data-note="В агентском цикле 90% промпта повторяется. RadixAttention в SGLang переиспользует префикс и режет TTFT на порядок. А мой любимый лайфхак на 16 ГБ — вынос Vision mmproj на CPU (экономия 1+ ГБ VRAM).">
+    <div class="shdr"><div><div class="stitle">Prefix Caching и экономия каждого мегабайта</div><div class="ssub">Как не пересчитывать промпт на каждом шаге агента</div></div><div class="tag">07 / Блок 3</div></div>
+    <div class="body">
+      <div class="grid3">
+        <div class="card">
+          <h3 style="color:var(--cyan)">vLLM vs SGLang</h3>
+          <p><code>vLLM</code> кэширует блоками по 16 токенов (<code>xxhash</code> быстрее <code>sha256</code>). <code>SGLang RadixAttention</code> строит дерево префиксов произвольной длины — до <b>6.4×</b> ускорения на RAG и агентах.</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--violet)">KV на RAM и NVMe</h3>
+          <p><code>LMCache</code> шарит KV между GPU, RAM и диском; <code>MFlashKV</code> (MiniMax) читает KV напрямую с NVMe SSD (~14.2 мс/токен на 768 сессиях).</p>
+        </div>
+        <div class="card" style="border-color:var(--green)">
+          <h3 style="color:var(--green)">Лайфхак: CPU Vision</h3>
+          <p>Выгрузка <code>mmproj</code> на CPU (<code>--no-mmproj-offload</code>) освобождает <b>1–1.3 ГБ VRAM</b> под контекст. На <code>srv-test</code>: <b>57.0 tok/s @250K</b> с картинками!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide" data-title="Стена №3: Dense vs MoE в 16+64 ГБ" data-note="64 ГБ DDR5 не спасут плотную 70B модель. Но для MoE (3-6B активных из 125B) это суперсила: горячие эксперты и KV в 16 ГБ VRAM, холодные в DDR5. Итог на 4060 Ti: 51-57 tok/s на 250K!">
+    <div class="shdr"><div><div class="stitle">Стена №3: Модели &gt;16 ГБ — Dense vs MoE</div><div class="ssub">Почему 64 ГБ DDR5 превращаются в суперсилу только для MoE</div></div><div class="tag">08 / Блок 4</div></div>
+    <div class="body">
+      <div class="grid2">
+        <div class="card" style="border-color:var(--rose)">
+          <h3 style="color:var(--rose)">Dense с оффлоадом в RAM</h3>
+          <ul>
+            <li>На <b>каждом</b> токене нужно прочитать <b>все</b> веса модели.</li>
+            <li>То, что уехало в DDR5, едет через PCIe (12.8 ГБ/с) или считается на CPU (~90 ГБ/с).</li>
+            <li>Итог: нелинейный обрыв производительности до <b>3–12 tok/s</b>.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:var(--green)">
+          <h3 style="color:var(--green)">MoE + 64 ГБ DDR5 (<code>srv-test</code>)</h3>
+          <ul>
+            <li>На токен активны лишь <b>3–6B</b> из 35–220B параметров.</li>
+            <li>В 16 ГБ VRAM держим attention, KV и горячих экспертов; холодных — в 64 ГБ DDR5.</li>
+            <li><b>QNS S-small (125B):</b> <b>52.5 → 51.8 tok/s @250K</b> (34/34 за час).</li>
+            <li><b>UD-IQ3_XXS + DFlash2:</b> <b>51–61 tok/s @250K</b> (36/36 за час).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide" data-title="Engram и Looped Transformers" data-note="Два прорыва конца 2026: Engram/N-gram таблицы (20-51B параметров) живут в DDR5 с потерей <3% скорости, а Looped Transformers прогоняют средние слои по кругу, сокращая рассуждения на 34-50%.">
+    <div class="shdr"><div><div class="stitle">Два прорыва конца 2026: Engram и Looped</div><div class="ssub">Как вместить знания 125B–220B моделей в домашний ПК</div></div><div class="tag">09 / Блок 4</div></div>
+    <div class="body">
+      <div class="grid2">
+        <div class="card">
+          <h3 style="color:var(--cyan)">DeepSeek Engram / N-gram в RAM</h3>
+          <p style="margin-bottom:10px;">Огромные lookup-таблицы (20B–64B) читаются точечно по ID токена — без матричных умножений.</p>
+          <ul>
+            <li>Живут в <b>64 ГБ DDR5</b> или на NVMe с потерей скорости <b>&lt; 3%</b>.</li>
+            <li>Позволяют <code>Qwen4-35B-A3B</code>, <code>Flash-Next 125B</code>, <code>Edge0-120B</code> и <code>Hy4-flash 220B</code> работать на 16 ГБ GPU.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--amber)">Looped Transformers</h3>
+          <p style="margin-bottom:10px;">Средние слои прогоняются по кругу 2–3 раза через лёгкий адаптер (24–268 МБ).</p>
+          <ul>
+            <li><b>Inkling 2 Mini (26.4B / 3.4B act):</b> обходит <code>Qwen3.8-27B</code> в коде и агентах.</li>
+            <li><b>Looped-Qwen3.8-FN / Qwen4:</b> +8–18 п.п. на <code>LiveCodeBench</code> и <b>−34%..−49%</b> токенов <code>&lt;think&gt;</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide" data-title="Мой график: обрыв кэша экспертов" data-note="Вот мои реальные грабли с Looped-Qwen3.8-Flash-Next на srv-test: на 64K — 41.3 tok/s (expert cache hit 66-82%), на 128K+ KV вытеснил экспертов, hit упал в 0%, скорость рухнула до 7 tok/s.">
+    <div class="shdr"><div><div class="stitle">Мой самый показательный график: обрыв кэша</div><div class="ssub">Когда KV-кэш вытесняет горячих экспертов из 16 ГБ VRAM</div></div><div class="tag">10 / Блок 4</div></div>
+    <div class="body"><div class="chart-wrap"><img src="../charts/04_moe_engram_vs_cliff.png" alt="Expert Cache Cliff"></div></div>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide" data-title="Стена №4: Спекулятивное декодирование" data-note="Пока GPU ждёт веса из памяти, ядра простаивают. Драфтер угадывает 4-7 токенов, а target проверяет их за 1 проход. Для русского языка кириллический словарь драфтера поднимает acceptance с 32% до 54%.">
+    <div class="shdr"><div><div class="stitle">Стена №4: Спекулятивное декодирование</div><div class="ssub">Как обмануть потолок 288 ГБ/с на одиночном запросе</div></div><div class="tag">11 / Блок 5</div></div>
+    <div class="body">
+      <div class="grid2">
+        <div class="card">
+          <h3 style="color:var(--cyan)">Эволюция методов (конец 2026)</h3>
+          <ul>
+            <li><b>N-gram / Suffix:</b> без обучения, идеален для правок кода и RAG.</li>
+            <li><b>Native MTP:</b> встроенные головы (<code>Qwen4</code>, <code>Hy4-flash</code>).</li>
+            <li><b>EAGLE-3:</b> лёгкая голова поверх скрытых состояний (~2–3×).</li>
+            <li><b>DFlash2 / DSpine:</b> параллельный block-diffusion драфтер; <code>DSpine</code> лучше на 100K+ контексте.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--green)">Важные практические нюансы</h3>
+          <ul>
+            <li><b>Кириллица:</b> добавление кириллического словаря драфтеру подняло acceptance с <b>32% до 54%</b>!</li>
+            <li><b>На батчах:</b> при высокой параллельности GPU уходит в <code>compute-bound</code> — спекуляцию нужно отключать (<code>--speculative-disable-by-batch-size</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 -->
+  <section class="slide" data-title="Где спекуляция ломается (maya-ik2)" data-note="Драфтер тоже ест VRAM. На Inkling-2-Mini DSpark дал 116.9 tok/s (1.78x), но упёрся в 165K. В форке maya-ik2 я сделал динамическую выгрузку DSpark в RAM — контекст вырос до 225K.">
+    <div class="shdr"><div><div class="stitle">Где спекуляция ломается (и мой патч в <code>maya-ik2</code>)</div><div class="ssub">Борьба драфтера с KV-кэшем за 16 ГБ VRAM на srv-test</div></div><div class="tag">12 / Блок 5</div></div>
+    <div class="body"><div class="chart-wrap"><img src="../charts/05_speculative_maya_ik2.png" alt="Speculative Maya IK2"></div></div>
+  </section>
+
+  <!-- 14 -->
+  <section class="slide" data-title="На острие: декабрь 2026" data-note="Четыре свежие штуки декабря 2026: Qwen4-35B-A3B на Basalt-Ada целиком в 16 ГБ, Harness LoRA (-50% токенов агента), gpu-unlock-ada (2x BF16 для prefill, но 0% для decode) и llm.asm.">
+    <div class="shdr"><div><div class="stitle">На острие прямо сейчас (декабрь 2026)</div><div class="ssub">Что вышло на этой неделе и дополняет классический стек</div></div><div class="tag">13 / Блок 5</div></div>
+    <div class="body">
+      <div class="grid2">
+        <div class="card">
+          <h3 style="color:var(--cyan)"><code>Qwen4-35B-A3B</code> + <code>Basalt-Ada</code></h3>
+          <p>В <code>GSQ-RCO-IQ3_XXS</code> (14.03 ГБ) или <code>STQ-Basalt 2.75bpw</code> полностью влезает в 16 ГБ VRAM + 20 ГБ N-gram в DDR5. Плюс <code>Multilingual-Fix-LoRA</code> (17.7 МБ) от смешения языков.</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--green)"><code>Harness LoRA</code> (Hugging Face)</h3>
+          <p>Адаптеры под конкретный агентный харнесс (Pi, Hermes, OpenCode): точность на <code>Terminal-Bench 2.1</code> выросла <b>39% → 55%</b>, а расход токенов упал вдвое (<b>2.9K → 1.5K</b>).</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--amber)"><code>gpu-unlock-ada</code></h3>
+          <p>Снимает софтовый лимит <code>FMLA32=1/2</code> (2× BF16 TFLOPS). Ускоряет <b>prefill (+10–12%)</b>, LoRA и диффузию, но <b>не ускоряет</b> memory-bound decode.</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--violet)"><code>llm.asm</code> (bare-metal SASS)</h3>
+          <p>Инференс на чистом ассемблере без ОС и CUDA-драйвера: <b>+44%</b> к <code>llama.cpp</code> CUDA — наглядный потолок того, сколько съедает программный стек.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 -->
+  <section class="slide" data-title="Шпаргалка выбора (16 ГБ + 64 ГБ)" data-note="Итоговая матрица: что ставить сегодня под конкретный сценарий на 16 ГБ VRAM + 64 ГБ DDR5.">
+    <div class="shdr"><div><div class="stitle">Шпаргалка выбора: 16 ГБ VRAM + 64 ГБ DDR5</div><div class="ssub">Готовые рабочие связки под разные задачи</div></div><div class="tag">14 / Блок 6</div></div>
+    <div class="body">
+      <div class="card">
+        <table>
+          <thead><tr><th>Сценарий</th><th>Модель</th><th>Движок</th><th>Квант + KV + Драфтер</th><th>Ориентир tok/s</th></tr></thead>
+          <tbody>
+            <tr><td><b>Чат / код в 16 ГБ</b></td><td><code>Qwen4-35B-A3B</code></td><td><code>Basalt-Ada</code> / <code>Strata</code></td><td><code>STQ 2.75bpw</code> / <code>GSQ-RCO IQ3_XXS</code> + <code>DFlash2</code></td><td><b>60–115+</b></td></tr>
+            <tr><td><b>Тяжёлая сессия 250K</b></td><td><code>Mirai S 27B</code></td><td><code>llama.cpp</code> (ADA)</td><td><code>2.4-bit</code> + <code>q4_0</code> KV + <code>MTP n3</code> + CPU <code>mmproj</code></td><td><b>58</b> (17/17 ret.)</td></tr>
+            <tr><td><b>Крупный MoE 250K</b></td><td><code>Qwen3.8-Flash-Next</code></td><td><code>Strata</code></td><td><code>QNS S-small</code> / <code>UD-IQ3_XXS</code> + <code>INT8 KV</code> + <code>DFlash2</code></td><td><b>51–57 @250K</b></td></tr>
+            <tr><td><b>Экстрим-контекст</b></td><td><code>Inkling-2-Mini</code></td><td><code>maya-ik2</code></td><td><code>GSQ-RCO IQ3_S</code> + <code>FP8 KV</code> + dynamic <code>DSpark</code></td><td><b>46–117</b> (до 225K)</td></tr>
+            <tr><td><b>Агенты и батчи</b></td><td><code>Qwen3.8-27B</code> / <code>Qwen4</code></td><td><code>SGLang</code> / <code>vLLM</code></td><td><code>AWQ</code> / <code>FP8</code> + <code>RadixAttention</code> + <code>EAGLE-3</code></td><td>Зависит от батча</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16 -->
+  <section class="slide" data-title="Топ-5 граблей" data-note="Пять честных провалов, на которых теряют 2-5x скорости или качество.">
+    <div class="shdr"><div><div class="stitle">Топ-5 граблей (честные провалы)</div><div class="ssub">Как потерять 2–5× скорости или сломать модель на ровном месте</div></div><div class="tag">15 / Блок 6</div></div>
+    <div class="body">
+      <div class="card">
+        <ul style="font-size:21px; line-height:1.65;">
+          <li><b style="color:var(--rose)">1. Мерять 256 токенов на лёгком датасете:</b> скрывает и обрыв на 128K, и деградацию квантов (27% прироста в коротком тесте → 2% в реальной генерации).</li>
+          <li><b style="color:var(--amber)">2. Включать <code>Q4_0 KV</code> «на всякий случай»:</b> в <code>llama.cpp</code> на 261K это режет скорость генерации на <b>37%</b> (<code>Q5_0</code> — на <b>51%</b>).</li>
+          <li><b style="color:var(--rose)">3. Допустить <code>expert cache hit = 0%</code>:</b> на 16 ГБ VRAM скорость падает с <b>41.3</b> до <b>7.1 tok/s</b> из-за подкачки по PCIe.</li>
+          <li><b style="color:var(--amber)">4. Делать REAP-прунинг без проверки русского:</b> выкидывание 50% экспертов вслепую убивает русский язык.</li>
+          <li><b style="color:var(--cyan)">5. Держать PLE/Engram на ZFS с <code>recordsize 1M</code>:</b> чтение по 4 КБ тормозит инференс; переносите на <code>ext4</code> или <code>--ple-io ram</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17 -->
+  <section class="slide hero" data-title="Итоги и ссылки" data-note="16 ГБ VRAM + 64 ГБ DDR5 в конце 2026 — это рабочий стенд на 40-115 tok/s, если уважать физику памяти. Все конфиги и замеры открыты в репозиториях. Готов к вопросам!">
+    <div class="tag">16 / Итоги · Переходим к Q&A</div>
+    <h1>16 ГБ VRAM + 64 ГБ DDR5<br><span style="color:var(--green)">это рабочий стенд на 40–115 tok/s</span>,<br>если уважать физику памяти</h1>
+    <p class="lead">Все замеры, конфиги <code>llama-swap</code>, скрипты и дайджесты исследований открыты:</p>
+    <div class="pills">
+      <span class="pill">github.com/Realmagnum/benchmark-models</span>
+      <span class="pill">github.com/Realmagnum/local-llm-speedup-docs</span>
+    </div>
+  </section>
+
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="hud">
+  <div>
+    <span id="counter">01 / 17</span> · <span id="stitle-hud">Титул и завязка</span>
+  </div>
+  <div class="hud-btns">
+    <span class="timer" id="timer">30:00</span>
+    <button class="btn" onclick="toggleTimer()" title="T">▶/❚❚ (T)</button>
+    <button class="btn" onclick="resetTimer()" title="R">↺ (R)</button>
+    <button class="btn" onclick="toggleNotes()" title="S">Заметки (S)</button>
+    <button class="btn" onclick="toggleGrid()" title="G">Сетка (G)</button>
+    <button class="btn" onclick="prev()">←</button>
+    <button class="btn" onclick="next()">→</button>
+  </div>
+</div>
+
+<div class="notes" id="notes">
+  <h4>Тезисы спикера (S — скрыть)</h4>
+  <p id="notes-text"></p>
+</div>
+<div class="grid-view" id="grid"></div>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const counter = document.getElementById('counter');
+const stitleHud = document.getElementById('stitle-hud');
+const progress = document.getElementById('progress');
+const notesBox = document.getElementById('notes');
+const notesText = document.getElementById('notes-text');
+const grid = document.getElementById('grid');
+let idx = 0;
+
+function show(i) {
+  idx = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle('active', k === idx));
+  counter.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+  stitleHud.textContent = slides[idx].dataset.title || '';
+  notesText.textContent = slides[idx].dataset.note || '';
+  progress.style.width = ((idx + 1) / slides.length * 100) + '%';
+  history.replaceState(null, '', '#' + (idx + 1));
+  [...grid.children].forEach((c, k) => c.classList.toggle('cur', k === idx));
+}
+function next() { show(idx + 1); }
+function prev() { show(idx - 1); }
+function toggleNotes() { notesBox.classList.toggle('open'); }
+function toggleGrid() { grid.classList.toggle('open'); }
+
+slides.forEach((s, k) => {
+  const d = document.createElement('div');
+  d.className = 'gcard';
+  d.innerHTML = `<div class="gn">${String(k+1).padStart(2,'0')}</div><div class="gt">${s.dataset.title}</div>`;
+  d.onclick = () => { show(k); toggleGrid(); };
+  grid.appendChild(d);
+});
+
+let sec = 30 * 60, tId = null;
+const tEl = document.getElementById('timer');
+function renderTimer() {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  tEl.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  tEl.style.color = sec <= 180 ? 'var(--rose)' : 'var(--amber)';
+}
+function toggleTimer() {
+  if (tId) { clearInterval(tId); tId = null; }
+  else { tId = setInterval(() => { if (sec > 0) { sec--; renderTimer(); } }, 1000); }
+}
+function resetTimer() { clearInterval(tId); tId = null; sec = 30 * 60; renderTimer(); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+  else if (e.key.toLowerCase() === 's') toggleNotes();
+  else if (e.key.toLowerCase() === 'g') toggleGrid();
+  else if (e.key.toLowerCase() === 't') toggleTimer();
+  else if (e.key.toLowerCase() === 'r') resetTimer();
+  else if (e.key.toLowerCase() === 'f') {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+});
+
+const h = parseInt(location.hash.replace('#', ''), 10);
+show(!isNaN(h) && h >= 1 && h <= slides.length ? h - 1 : 0);
+</script>
+</body>
+</html>
