@@ -292,34 +292,10 @@
     <div class="body"><div class="chart-wrap"><img src="../charts/05_speculative_maya_ik2.png" alt="Speculative Maya IK2"></div></div>
   </section>
 
-  <!-- 14 -->
-  <section class="slide" data-title="На острие: декабрь 2026" data-note="Четыре свежие штуки декабря 2026: Qwen4-35B-A3B на Basalt-Ada целиком в 16 ГБ, Harness LoRA (-50% токенов агента), gpu-unlock-ada (2x BF16 для prefill, но 0% для decode) и llm.asm.">
-    <div class="shdr"><div><div class="stitle">На острие прямо сейчас (декабрь 2026)</div><div class="ssub">Что вышло на этой неделе и дополняет классический стек</div></div><div class="tag">13 / Блок 5</div></div>
-    <div class="body">
-      <div class="grid2">
-        <div class="card">
-          <h3 style="color:var(--cyan)"><code>Qwen4-35B-A3B</code> + <code>Basalt-Ada</code></h3>
-          <p>В <code>GSQ-RCO-IQ3_XXS</code> (14.03 ГБ) или <code>STQ-Basalt 2.75bpw</code> полностью влезает в 16 ГБ VRAM + 20 ГБ N-gram в DDR5. Плюс <code>Multilingual-Fix-LoRA</code> (17.7 МБ) от смешения языков.</p>
-        </div>
-        <div class="card">
-          <h3 style="color:var(--green)"><code>Harness LoRA</code> <span style="font-size:14px; color:var(--amber); font-weight:600;">[теория · без личного опыта]</span></h3>
-          <p>По данным Hugging Face, адаптеры под Pi / Hermes / OpenCode подняли точность на <code>Terminal-Bench 2.1</code> (<b>39% → 55%</b>) и вдвое снизили расход токенов (<b>2.9K → 1.5K</b>). На своём стенде пока не эксплуатировал.</p>
-        </div>
-        <div class="card">
-          <h3 style="color:var(--amber)"><code>gpu-unlock-ada</code></h3>
-          <p>Снимает софтовый лимит <code>FMLA32=1/2</code> (2× BF16 TFLOPS). Ускоряет <b>prefill (+10–12%)</b>, LoRA и диффузию, но <b>не ускоряет</b> memory-bound decode.</p>
-        </div>
-        <div class="card">
-          <h3 style="color:var(--violet)"><code>llm.asm</code> (bare-metal SASS)</h3>
-          <p>Инференс на чистом ассемблере без ОС и CUDA-драйвера: <b>+44%</b> к <code>llama.cpp</code> CUDA — наглядный потолок того, сколько съедает программный стек.</p>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- 15 -->
   <section class="slide" data-title="Шпаргалка выбора (16 ГБ + 64 ГБ)" data-note="Итоговая матрица: что ставить сегодня под конкретный сценарий на 16 ГБ VRAM + 64 ГБ DDR5.">
-    <div class="shdr"><div><div class="stitle">Шпаргалка выбора: 16 ГБ VRAM + 64 ГБ DDR5</div><div class="ssub">Готовые рабочие связки под разные задачи</div></div><div class="tag">14 / Блок 6</div></div>
+    <div class="shdr"><div><div class="stitle">Шпаргалка выбора: 16 ГБ VRAM + 64 ГБ DDR5</div><div class="ssub">Готовые рабочие связки под разные задачи</div></div><div class="tag">15 / 18</div></div>
     <div class="body">
       <div class="card">
         <table>
@@ -338,7 +314,7 @@
 
   <!-- 16 -->
   <section class="slide" data-title="Топ-5 граблей" data-note="Пять честных провалов, на которых теряют 2-5x скорости или качество.">
-    <div class="shdr"><div><div class="stitle">Топ-5 граблей (честные провалы)</div><div class="ssub">Как потерять 2–5× скорости или сломать модель на ровном месте</div></div><div class="tag">15 / Блок 6</div></div>
+    <div class="shdr"><div><div class="stitle">Топ-5 граблей (честные провалы)</div><div class="ssub">Как потерять 2–5× скорости или сломать модель на ровном месте</div></div><div class="tag">16 / 18</div></div>
     <div class="body">
       <div class="card">
         <ul style="font-size:21px; line-height:1.65;">
@@ -348,6 +324,31 @@
           <li><b style="color:var(--amber)">4. Делать REAP-прунинг без проверки русского:</b> выкидывание 50% экспертов вслепую убивает русский язык.</li>
           <li><b style="color:var(--cyan)">5. Держать PLE/Engram на ZFS с <code>recordsize 1M</code>:</b> чтение по 4 КБ тормозит инференс; переносите на <code>ext4</code> или <code>--ple-io ram</code>.</li>
         </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17 -->
+  <section class="slide" data-title="Перспективные новинки конца 2026 (в бэклоге)" data-note="Список свежих методик конца 2026 года, которые ещё не проверены на моём стенде srv-test: TurboQuant, Pass-1 KV commit, MFlashKV/LMCache, Basalt-Ada STQ, Edge0, Harness LoRA (без личного опыта), gpu-unlock-ada и llm.asm.">
+    <div class="shdr"><div><div class="stitle">Перспективные новинки конца 2026 (в бэклоге — мной ещё не проверены)</div><div class="ssub">Направления из обзора, которые ещё предстоит обкатать на srv-test</div></div><div class="tag">17 / 18 · Бэклог</div></div>
+    <div class="body">
+      <div class="grid2">
+        <div class="card">
+          <h3 style="color:var(--cyan)">Сжатие и оффлоад KV нового поколения</h3>
+          <p><b>TurboQuant</b> (Google/ICLR, ~3 бита, 5–6× без обучения), <b>Pass-1 KV commit</b> в <code>Adaptive-Looped-Qwen4</code> (−66.7% KV), <b>MFlashKV</b> (KV на NVMe) и <b>LMCache</b>.</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--green)">Новые движки и модели под 16 ГБ Ada (sm_89)</h3>
+          <p><b>Basalt-Ada v0.7.3-ada.2</b> + <code>Qwen4-35B-A3B STQ 2.75–3.0 bpw</code> (98–100% экспертов в 16 ГБ + <code>--kv k8v4</code>), <b>Edge0-120B/145B</b> (Latent MoE, 37–73 tok/s), <b>Swift-Qwen4</b> (−54% <code>&lt;think&gt;</code>), <b>Gyro-S v3 TQ1_0</b>, <b>TurboPrefill</b> для <code>llama.cpp</code>.</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--amber)">Ускорение агентов и новые драфтеры</h3>
+          <p><b>Harness LoRA</b> (HF: −50% токенов под Pi/Hermes/OpenCode; <i>личного опыта эксплуатации нет</i>), <b>DSpine</b> (Tencent, для 100K+ контекста), <b>EAGLE-3</b>.</p>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--violet)">Низкоуровневый и системный стек</h3>
+          <p><b>gpu-unlock-ada</b> (2× BF16 TFLOPS для prefill/LoRA, 0% для decode), <b>nvidia_greenboost</b> (CUDA shim VRAM↔DDR/NVMe), <b>llm.asm</b> (bare-metal SASS без ОС/CUDA, +44% к <code>llama.cpp</code>).</p>
+        </div>
       </div>
     </div>
   </section>
